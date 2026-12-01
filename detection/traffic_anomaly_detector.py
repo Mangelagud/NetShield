@@ -9,10 +9,10 @@ class DetectorTraficoAnormal:
 
     def __init__(
         self,
-        limite_pps=100,
+        limite_pps=300,
         ventana_segundos=5,
         tiempo_entre_alertas=10,
-        minimo_paquetes=10
+        minimo_paquetes=20
     ):
 
         self.limite_pps = limite_pps

@@ -5,9 +5,15 @@ from collections import defaultdict, deque
 
 class MotorCorrelacionAmenazas:
 
-    def __init__(self, ventana_segundos=30):
+    def __init__(self, ventana_segundos=30, puntuacion_minima=15):
 
         self.ventana_segundos = ventana_segundos
+
+        # Puntuacion minima para registrar una correlacion.
+        # Las correlaciones por debajo de este valor (p. ej. una sola
+        # senal de 10 puntos sin persistencia ni otras senales) se
+        # descartan por considerarse ruido / falso positivo.
+        self.puntuacion_minima = puntuacion_minima
 
         # Historial independiente por origen y destino
         self.eventos = defaultdict(deque)
@@ -162,6 +168,16 @@ class MotorCorrelacionAmenazas:
             )
 
         puntuacion = min(sum(puntos_por_tipo.values()), 100)
+
+        # ==================================
+        # DESCARTAR CORRELACIONES DE RUIDO
+        # ==================================
+        # Si la puntuacion no alcanza el minimo configurado, se trata
+        # de una senal aislada de bajo peso (tipico falso positivo) y
+        # no se genera alerta de correlacion.
+
+        if puntuacion < self.puntuacion_minima:
+            return None
 
         riesgo = self.determinar_riesgo(puntuacion)
 
