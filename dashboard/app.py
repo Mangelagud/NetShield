@@ -17,7 +17,7 @@ import sys
 
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request, abort
 
 
 # ==========================================
@@ -37,6 +37,9 @@ from storage.database import (  # noqa: E402
     consultar_ultimas_alertas,
     estadisticas_por_riesgo,
     estadisticas_por_tipo,
+    ips_mas_activas,
+    consultar_alerta_por_id,
+    buscar_alertas,
 )
 
 
@@ -81,14 +84,65 @@ def api_resumen():
 
 
 # ==========================================
-# API: ULTIMAS ALERTAS
+# API: ULTIMAS ALERTAS (CON FILTROS)
 # ==========================================
 
 @app.route("/api/alertas")
 def api_alertas():
-    """Devuelve las ultimas alertas registradas."""
+    """
+    Devuelve las ultimas alertas registradas.
 
-    return jsonify(consultar_ultimas_alertas(limite=50))
+    Parametros de consulta opcionales:
+        - limite: numero maximo de alertas (por defecto 50, maximo 500)
+        - ip: filtra por IP de origen o destino (coincidencia parcial)
+        - riesgo: filtra por nivel de riesgo (coincidencia parcial)
+    """
+
+    # Limite acotado para evitar consultas excesivas.
+    try:
+        limite = int(request.args.get("limite", 50))
+    except (TypeError, ValueError):
+        limite = 50
+
+    limite = max(1, min(limite, 500))
+
+    ip = (request.args.get("ip") or "").strip()
+    riesgo = (request.args.get("riesgo") or "").strip()
+
+    # Cuando no hay filtros usamos la consulta existente (mas rapida).
+    # Con filtros usamos la consulta filtrada que recorre toda la BD,
+    # no solo las ultimas alertas, para no "perder" registros antiguos.
+    if not ip and not riesgo:
+        return jsonify(consultar_ultimas_alertas(limite=limite))
+
+    return jsonify(buscar_alertas(ip=ip, riesgo=riesgo, limite=limite))
+
+
+# ==========================================
+# API: IPS MAS ACTIVAS
+# ==========================================
+
+@app.route("/api/ips-activas")
+def api_ips_activas():
+    """Devuelve las IP de origen con mas alertas registradas."""
+
+    return jsonify(ips_mas_activas(limite=10))
+
+
+# ==========================================
+# API: DETALLE DE UNA ALERTA
+# ==========================================
+
+@app.route("/api/alerta/<int:id_alerta>")
+def api_alerta_detalle(id_alerta):
+    """Devuelve el detalle completo de una alerta por su ID."""
+
+    alerta = consultar_alerta_por_id(id_alerta)
+
+    if alerta is None:
+        abort(404, description="Alerta no encontrada")
+
+    return jsonify(alerta)
 
 
 # ==========================================

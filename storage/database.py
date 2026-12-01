@@ -285,6 +285,121 @@ def estadisticas_por_tipo():
 
 
 # ==========================================
+# BUSCAR ALERTAS CON FILTROS
+# ==========================================
+
+def buscar_alertas(ip=None, riesgo=None, limite=50):
+    """
+    Busca alertas en TODA la base de datos aplicando filtros opcionales.
+
+    - ip: coincidencia parcial sobre ip_origen o ip_destino
+    - riesgo: coincidencia parcial sobre nivel_riesgo (sin distinguir mayusculas)
+    """
+
+    condiciones = []
+    parametros = []
+
+    if ip:
+        condiciones.append("(ip_origen LIKE ? OR ip_destino LIKE ?)")
+        comodin = f"%{ip}%"
+        parametros.extend([comodin, comodin])
+
+    if riesgo:
+        condiciones.append("UPPER(nivel_riesgo) LIKE UPPER(?)")
+        parametros.append(f"%{riesgo}%")
+
+    clausula = (
+        "WHERE " + " AND ".join(condiciones)
+        if condiciones else ""
+    )
+
+    parametros.append(limite)
+
+    with sqlite3.connect(ARCHIVO_BD) as conexion:
+
+        conexion.row_factory = sqlite3.Row
+
+        cursor = conexion.cursor()
+
+        cursor.execute(f"""
+            SELECT *
+            FROM alertas
+            {clausula}
+            ORDER BY id DESC
+            LIMIT ?
+        """, parametros)
+
+        return [dict(fila) for fila in cursor.fetchall()]
+
+
+# ==========================================
+# CONSULTAR IPS MAS ACTIVAS
+# ==========================================
+
+def ips_mas_activas(limite=10):
+    """Devuelve las IP de origen que mas alertas han generado."""
+
+    with sqlite3.connect(ARCHIVO_BD) as conexion:
+
+        conexion.row_factory = sqlite3.Row
+
+        cursor = conexion.cursor()
+
+        # El riesgo maximo se calcula por severidad real (no alfabetica)
+        # mapeando cada nivel a un peso numerico.
+        cursor.execute("""
+            SELECT
+                ip_origen,
+                COUNT(*) AS cantidad,
+                (
+                    SELECT a2.nivel_riesgo
+                    FROM alertas a2
+                    WHERE a2.ip_origen = a.ip_origen
+                    ORDER BY
+                        CASE UPPER(COALESCE(a2.nivel_riesgo, ''))
+                            WHEN 'CRITICO' THEN 4
+                            WHEN 'ALTO' THEN 3
+                            WHEN 'MEDIO' THEN 2
+                            WHEN 'BAJO' THEN 1
+                            ELSE 0
+                        END DESC
+                    LIMIT 1
+                ) AS riesgo_max
+            FROM alertas a
+            WHERE ip_origen IS NOT NULL
+            GROUP BY ip_origen
+            ORDER BY cantidad DESC
+            LIMIT ?
+        """, (limite,))
+
+        return [dict(fila) for fila in cursor.fetchall()]
+
+
+# ==========================================
+# CONSULTAR UNA ALERTA POR ID
+# ==========================================
+
+def consultar_alerta_por_id(id_alerta):
+    """Devuelve el detalle completo de una alerta o None si no existe."""
+
+    with sqlite3.connect(ARCHIVO_BD) as conexion:
+
+        conexion.row_factory = sqlite3.Row
+
+        cursor = conexion.cursor()
+
+        cursor.execute("""
+            SELECT *
+            FROM alertas
+            WHERE id = ?
+        """, (id_alerta,))
+
+        fila = cursor.fetchone()
+
+        return dict(fila) if fila else None
+
+
+# ==========================================
 # EJECUCION DIRECTA
 # ==========================================
 
