@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NetShield - Panel de administracion</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         :root {
             --bg: #0d1117;
@@ -43,10 +44,26 @@
             gap: 10px;
         }
 
-        .estado {
+        .controles {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             font-size: 0.85rem;
             color: var(--texto-suave);
+            flex-wrap: wrap;
         }
+
+        .controles button, .controles select, .filtros input, .filtros select {
+            background: var(--panel);
+            color: var(--texto);
+            border: 1px solid var(--borde);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .controles button:hover { border-color: var(--acento); }
 
         .estado .punto {
             display: inline-block;
@@ -58,6 +75,8 @@
             animation: latido 1.6s infinite;
         }
 
+        .estado .punto.pausado { background: var(--texto-suave); animation: none; }
+
         @keyframes latido {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.3; }
@@ -65,7 +84,7 @@
 
         .tarjetas {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
             gap: 16px;
             margin-bottom: 24px;
         }
@@ -96,18 +115,30 @@
         .v-medio { color: var(--medio); }
         .v-bajo { color: var(--bajo); }
 
-        section h2 {
-            font-size: 1.1rem;
-            margin-bottom: 12px;
-            color: var(--texto);
+        .fila-dos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
         }
 
-        .panel-tabla {
+        @media (max-width: 900px) {
+            .fila-dos { grid-template-columns: 1fr; }
+        }
+
+        .caja {
             background: var(--panel);
             border: 1px solid var(--borde);
             border-radius: 10px;
-            overflow: hidden;
+            padding: 18px;
         }
+
+        .caja h2, section > h2 {
+            font-size: 1.05rem;
+            margin-bottom: 14px;
+        }
+
+        .grafico-contenedor { position: relative; height: 240px; }
 
         table {
             width: 100%;
@@ -116,7 +147,7 @@
         }
 
         th, td {
-            padding: 11px 14px;
+            padding: 10px 12px;
             text-align: left;
             border-bottom: 1px solid var(--borde);
             white-space: nowrap;
@@ -126,11 +157,12 @@
             background: #1c2430;
             color: var(--texto-suave);
             text-transform: uppercase;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             letter-spacing: 0.5px;
         }
 
         tbody tr:hover { background: #1c2430; }
+        .clicable { cursor: pointer; }
 
         .badge {
             display: inline-block;
@@ -147,78 +179,195 @@
         .r-bajo    { background: rgba(63,185,80,0.15); color: var(--bajo); }
         .r-otro    { background: rgba(139,148,158,0.15); color: var(--texto-suave); }
 
-        .vacio {
-            text-align: center;
-            padding: 30px;
-            color: var(--texto-suave);
+        .filtros {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
-        footer {
-            margin-top: 20px;
-            font-size: 0.78rem;
-            color: var(--texto-suave);
-            text-align: center;
+        .filtros input { cursor: text; min-width: 180px; }
+        .filtros .limpiar { cursor: pointer; }
+
+        .panel-tabla { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+        .panel-tabla .scroll { overflow-x: auto; }
+
+        .vacio { text-align: center; padding: 28px; color: var(--texto-suave); }
+
+        /* Modal de detalle */
+        .modal-fondo {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 50;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 16px;
+            overflow-y: auto;
         }
+        .modal-fondo.abierto { display: flex; }
+
+        .modal {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            max-width: 720px;
+            width: 100%;
+            padding: 24px;
+        }
+
+        .modal-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-cabecera h3 { font-size: 1.2rem; }
+
+        .cerrar {
+            background: none; border: none; color: var(--texto-suave);
+            font-size: 1.6rem; cursor: pointer; line-height: 1;
+        }
+        .cerrar:hover { color: var(--texto); }
+
+        .campo { margin-bottom: 10px; display: grid; grid-template-columns: 180px 1fr; gap: 10px; }
+        .campo .k { color: var(--texto-suave); font-size: 0.85rem; }
+        .campo .v { font-size: 0.9rem; word-break: break-word; }
+
+        pre {
+            background: var(--bg);
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-top: 6px;
+        }
+
+        footer { margin-top: 20px; font-size: 0.78rem; color: var(--texto-suave); text-align: center; }
     </style>
 </head>
 <body>
     <header>
         <h1>🛡️ NetShield <span style="color:var(--texto-suave);font-weight:400;font-size:1rem;">Panel de administracion</span></h1>
-        <div class="estado"><span class="punto"></span>Actualizado automaticamente cada 5 s</div>
+        <div class="controles">
+            <span class="estado"><span class="punto" id="punto-estado"></span><span id="texto-estado">Auto-refresco activo</span></span>
+            <button id="btn-pausa">⏸ Pausar</button>
+            <label>Mostrar:
+                <select id="sel-limite">
+                    <option value="25">25</option>
+                    <option value="50" selected>50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                </select>
+            </label>
+        </div>
     </header>
 
     <section class="tarjetas">
-        <div class="tarjeta">
-            <div class="etiqueta">Total de alertas</div>
-            <div class="valor v-total" id="total">0</div>
+        <div class="tarjeta"><div class="etiqueta">Total de alertas</div><div class="valor v-total" id="total">0</div></div>
+        <div class="tarjeta"><div class="etiqueta">Riesgo critico</div><div class="valor v-critico" id="critico">0</div></div>
+        <div class="tarjeta"><div class="etiqueta">Riesgo alto</div><div class="valor v-alto" id="alto">0</div></div>
+        <div class="tarjeta"><div class="etiqueta">Riesgo medio</div><div class="valor v-medio" id="medio">0</div></div>
+        <div class="tarjeta"><div class="etiqueta">Riesgo bajo</div><div class="valor v-bajo" id="bajo">0</div></div>
+    </section>
+
+    <section class="fila-dos">
+        <div class="caja">
+            <h2>Distribucion por nivel de riesgo</h2>
+            <div class="grafico-contenedor"><canvas id="grafico-riesgo"></canvas></div>
         </div>
-        <div class="tarjeta">
-            <div class="etiqueta">Riesgo critico</div>
-            <div class="valor v-critico" id="critico">0</div>
+        <div class="caja">
+            <h2>Amenazas por tipo</h2>
+            <div class="grafico-contenedor"><canvas id="grafico-tipo"></canvas></div>
         </div>
-        <div class="tarjeta">
-            <div class="etiqueta">Riesgo alto</div>
-            <div class="valor v-alto" id="alto">0</div>
+    </section>
+
+    <section class="fila-dos">
+        <div class="caja">
+            <h2>🔴 IPs mas activas</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr><th>IP origen</th><th>Alertas</th><th>Riesgo max.</th></tr>
+                    </thead>
+                    <tbody id="cuerpo-ips">
+                        <tr><td class="vacio" colspan="3">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <div class="tarjeta">
-            <div class="etiqueta">Riesgo medio</div>
-            <div class="valor v-medio" id="medio">0</div>
-        </div>
-        <div class="tarjeta">
-            <div class="etiqueta">Riesgo bajo</div>
-            <div class="valor v-bajo" id="bajo">0</div>
+        <div class="caja">
+            <h2>Resumen de tipos</h2>
+            <div class="scroll">
+                <table>
+                    <thead><tr><th>Tipo de amenaza</th><th>Cantidad</th></tr></thead>
+                    <tbody id="cuerpo-tipos"><tr><td class="vacio" colspan="2">Cargando...</td></tr></tbody>
+                </table>
+            </div>
         </div>
     </section>
 
     <section>
         <h2>Ultimas alertas detectadas</h2>
+        <div class="filtros">
+            <input type="text" id="filtro-ip" placeholder="🔍 Filtrar por IP (origen o destino)">
+            <select id="filtro-riesgo">
+                <option value="">Todos los riesgos</option>
+                <option value="critico">Critico</option>
+                <option value="alto">Alto</option>
+                <option value="medio">Medio</option>
+                <option value="bajo">Bajo</option>
+            </select>
+            <button class="limpiar" id="btn-limpiar">Limpiar filtros</button>
+            <span id="contador-resultados" style="color:var(--texto-suave);font-size:0.82rem;"></span>
+        </div>
         <div class="panel-tabla">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Fecha / Hora</th>
-                        <th>Tipo</th>
-                        <th>IP origen</th>
-                        <th>IP destino</th>
-                        <th>Riesgo</th>
-                        <th>Puntuacion</th>
-                        <th>Accion</th>
-                    </tr>
-                </thead>
-                <tbody id="cuerpo-alertas">
-                    <tr><td class="vacio" colspan="8">Cargando datos...</td></tr>
-                </tbody>
-            </table>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Fecha / Hora</th><th>Tipo</th>
+                            <th>IP origen</th><th>IP destino</th><th>Riesgo</th>
+                            <th>Puntuacion</th><th>Accion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-alertas">
+                        <tr><td class="vacio" colspan="8">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </section>
 
-    <footer>
-        NetShield IDS/IPS &middot; Datos leidos desde la base de datos local SQLite
-    </footer>
+    <footer>NetShield IDS/IPS &middot; Datos leidos desde la base de datos local SQLite &middot; Haz clic en una alerta para ver su detalle</footer>
+
+    <!-- Modal de detalle -->
+    <div class="modal-fondo" id="modal-fondo">
+        <div class="modal">
+            <div class="modal-cabecera">
+                <h3 id="modal-titulo">Detalle de alerta</h3>
+                <button class="cerrar" id="btn-cerrar">&times;</button>
+            </div>
+            <div id="modal-cuerpo"></div>
+        </div>
+    </div>
 
     <script>
-        // Normaliza el nivel de riesgo para asignar la clase de color.
+        const COLORES = {
+            critico: "#f85149", alto: "#ff9800", medio: "#d29922",
+            bajo: "#3fb950", otro: "#8b949e"
+        };
+
+        let autoRefresco = true;
+        let intervalo = null;
+        let graficoRiesgo = null;
+        let graficoTipo = null;
+
         function claseRiesgo(nivel) {
             if (!nivel) return "r-otro";
             const n = nivel.toString().toUpperCase();
@@ -229,7 +378,11 @@
             return "r-otro";
         }
 
-        // Busca un conteo por nivel de forma tolerante a mayusculas/variantes.
+        function colorRiesgo(nivel) {
+            const c = claseRiesgo(nivel).replace("r-", "");
+            return COLORES[c] || COLORES.otro;
+        }
+
         function contar(conteo, claves) {
             let total = 0;
             for (const [k, v] of Object.entries(conteo)) {
@@ -239,10 +392,10 @@
             return total;
         }
 
+        // ---------- RESUMEN + GRAFICOS ----------
         async function cargarResumen() {
             try {
-                const r = await fetch("/api/resumen");
-                const data = await r.json();
+                const data = await (await fetch("/api/resumen")).json();
                 const c = data.conteo_riesgo || {};
 
                 document.getElementById("total").textContent = data.total_alertas || 0;
@@ -250,24 +403,104 @@
                 document.getElementById("alto").textContent = contar(c, ["ALT"]);
                 document.getElementById("medio").textContent = contar(c, ["MED"]);
                 document.getElementById("bajo").textContent = contar(c, ["BAJ", "LOW"]);
-            } catch (e) {
-                console.error("Error al cargar resumen:", e);
-            }
+
+                dibujarGraficoRiesgo(data.por_riesgo || []);
+                dibujarGraficoTipo(data.por_tipo || []);
+                pintarTipos(data.por_tipo || []);
+            } catch (e) { console.error("resumen:", e); }
         }
 
+        function dibujarGraficoRiesgo(porRiesgo) {
+            const labels = porRiesgo.map(x => x.nivel_riesgo);
+            const valores = porRiesgo.map(x => x.cantidad);
+            const colores = porRiesgo.map(x => colorRiesgo(x.nivel_riesgo));
+
+            if (graficoRiesgo) {
+                graficoRiesgo.data.labels = labels;
+                graficoRiesgo.data.datasets[0].data = valores;
+                graficoRiesgo.data.datasets[0].backgroundColor = colores;
+                graficoRiesgo.update();
+                return;
+            }
+            graficoRiesgo = new Chart(document.getElementById("grafico-riesgo"), {
+                type: "doughnut",
+                data: { labels, datasets: [{ data: valores, backgroundColor: colores, borderColor: "#0d1117", borderWidth: 2 }] },
+                options: { responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: "#e6edf3" } } } }
+            });
+        }
+
+        function dibujarGraficoTipo(porTipo) {
+            const labels = porTipo.map(x => x.tipo);
+            const valores = porTipo.map(x => x.cantidad);
+
+            if (graficoTipo) {
+                graficoTipo.data.labels = labels;
+                graficoTipo.data.datasets[0].data = valores;
+                graficoTipo.update();
+                return;
+            }
+            graficoTipo = new Chart(document.getElementById("grafico-tipo"), {
+                type: "bar",
+                data: { labels, datasets: [{ label: "Alertas", data: valores, backgroundColor: "#58a6ff" }] },
+                options: { responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: "#8b949e" }, grid: { color: "#30363d" } },
+                        y: { ticks: { color: "#8b949e" }, grid: { color: "#30363d" }, beginAtZero: true }
+                    } }
+            });
+        }
+
+        function pintarTipos(porTipo) {
+            const tb = document.getElementById("cuerpo-tipos");
+            if (!porTipo.length) { tb.innerHTML = '<tr><td class="vacio" colspan="2">Sin datos.</td></tr>'; return; }
+            tb.innerHTML = porTipo.map(t => `<tr><td>${t.tipo}</td><td>${t.cantidad}</td></tr>`).join("");
+        }
+
+        // ---------- IPS ACTIVAS ----------
+        async function cargarIps() {
+            try {
+                const ips = await (await fetch("/api/ips-activas")).json();
+                const tb = document.getElementById("cuerpo-ips");
+                if (!ips.length) { tb.innerHTML = '<tr><td class="vacio" colspan="3">Sin datos.</td></tr>'; return; }
+                tb.innerHTML = ips.map(x => `
+                    <tr class="clicable" onclick="filtrarPorIp('${x.ip_origen}')">
+                        <td>${x.ip_origen}</td>
+                        <td>${x.cantidad}</td>
+                        <td><span class="badge ${claseRiesgo(x.riesgo_max)}">${x.riesgo_max ?? "N/D"}</span></td>
+                    </tr>`).join("");
+            } catch (e) { console.error("ips:", e); }
+        }
+
+        function filtrarPorIp(ip) {
+            document.getElementById("filtro-ip").value = ip;
+            cargarAlertas();
+            document.getElementById("filtro-ip").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // ---------- ALERTAS (con filtros) ----------
         async function cargarAlertas() {
             try {
-                const r = await fetch("/api/alertas");
-                const alertas = await r.json();
+                const limite = document.getElementById("sel-limite").value;
+                const ip = document.getElementById("filtro-ip").value.trim();
+                const riesgo = document.getElementById("filtro-riesgo").value;
+
+                const params = new URLSearchParams({ limite });
+                if (ip) params.set("ip", ip);
+                if (riesgo) params.set("riesgo", riesgo);
+
+                const alertas = await (await fetch("/api/alertas?" + params)).json();
                 const cuerpo = document.getElementById("cuerpo-alertas");
+                document.getElementById("contador-resultados").textContent =
+                    alertas.length + " resultado(s)";
 
                 if (!alertas.length) {
-                    cuerpo.innerHTML = '<tr><td class="vacio" colspan="8">Aun no hay alertas registradas.</td></tr>';
+                    cuerpo.innerHTML = '<tr><td class="vacio" colspan="8">No hay alertas que coincidan.</td></tr>';
                     return;
                 }
-
                 cuerpo.innerHTML = alertas.map(a => `
-                    <tr>
+                    <tr class="clicable" onclick="verDetalle(${a.id})">
                         <td>${a.id ?? ""}</td>
                         <td>${(a.fecha_hora ?? "").replace("T", " ")}</td>
                         <td>${a.tipo ?? "-"}</td>
@@ -276,20 +509,80 @@
                         <td><span class="badge ${claseRiesgo(a.nivel_riesgo)}">${a.nivel_riesgo ?? "N/D"}</span></td>
                         <td>${a.puntuacion != null ? Number(a.puntuacion).toFixed(2) : "-"}</td>
                         <td>${a.accion ?? "-"}</td>
-                    </tr>
-                `).join("");
-            } catch (e) {
-                console.error("Error al cargar alertas:", e);
-            }
+                    </tr>`).join("");
+            } catch (e) { console.error("alertas:", e); }
         }
 
+        // ---------- DETALLE (MODAL) ----------
+        async function verDetalle(id) {
+            try {
+                const a = await (await fetch("/api/alerta/" + id)).json();
+                document.getElementById("modal-titulo").textContent = "Alerta #" + a.id;
+
+                let senales = a.senales;
+                try { senales = JSON.parse(a.senales).join(", "); } catch (_) {}
+
+                let detallesJson = a.detalles;
+                try { detallesJson = JSON.stringify(JSON.parse(a.detalles), null, 2); } catch (_) {}
+
+                document.getElementById("modal-cuerpo").innerHTML = `
+                    <div class="campo"><div class="k">Fecha / Hora</div><div class="v">${(a.fecha_hora ?? "-").replace("T"," ")}</div></div>
+                    <div class="campo"><div class="k">Tipo</div><div class="v">${a.tipo ?? "-"}</div></div>
+                    <div class="campo"><div class="k">IP origen</div><div class="v">${a.ip_origen ?? "-"}</div></div>
+                    <div class="campo"><div class="k">IP destino</div><div class="v">${a.ip_destino ?? "-"}</div></div>
+                    <div class="campo"><div class="k">Nivel de riesgo</div><div class="v"><span class="badge ${claseRiesgo(a.nivel_riesgo)}">${a.nivel_riesgo ?? "N/D"}</span></div></div>
+                    <div class="campo"><div class="k">Puntuacion</div><div class="v">${a.puntuacion ?? "-"}</div></div>
+                    <div class="campo"><div class="k">Senales detectadas</div><div class="v">${senales || "-"}</div></div>
+                    <div class="campo"><div class="k">Accion</div><div class="v">${a.accion ?? "-"}</div></div>
+                    <div class="campo"><div class="k">Estado persistencia</div><div class="v">${a.estado_persistencia ?? "-"}</div></div>
+                    <div class="campo"><div class="k">Alertas repetidas</div><div class="v">${a.alertas_repetidas ?? 0}</div></div>
+                    <div class="campo"><div class="k">Duracion (s)</div><div class="v">${a.duracion_segundos ?? 0}</div></div>
+                    <div class="k" style="margin-top:12px;">Detalles completos (JSON):</div>
+                    <pre>${detallesJson ?? "-"}</pre>
+                `;
+                document.getElementById("modal-fondo").classList.add("abierto");
+            } catch (e) { console.error("detalle:", e); }
+        }
+
+        function cerrarModal() { document.getElementById("modal-fondo").classList.remove("abierto"); }
+
+        // ---------- CONTROLES ----------
         function actualizar() {
             cargarResumen();
+            cargarIps();
             cargarAlertas();
         }
 
+        function iniciarIntervalo() {
+            if (intervalo) clearInterval(intervalo);
+            intervalo = setInterval(() => { if (autoRefresco) actualizar(); }, 5000);
+        }
+
+        document.getElementById("btn-pausa").addEventListener("click", function () {
+            autoRefresco = !autoRefresco;
+            this.textContent = autoRefresco ? "⏸ Pausar" : "▶ Reanudar";
+            document.getElementById("texto-estado").textContent =
+                autoRefresco ? "Auto-refresco activo" : "Auto-refresco pausado";
+            document.getElementById("punto-estado").classList.toggle("pausado", !autoRefresco);
+        });
+
+        document.getElementById("sel-limite").addEventListener("change", cargarAlertas);
+        document.getElementById("filtro-ip").addEventListener("input", cargarAlertas);
+        document.getElementById("filtro-riesgo").addEventListener("change", cargarAlertas);
+        document.getElementById("btn-limpiar").addEventListener("click", () => {
+            document.getElementById("filtro-ip").value = "";
+            document.getElementById("filtro-riesgo").value = "";
+            cargarAlertas();
+        });
+        document.getElementById("btn-cerrar").addEventListener("click", cerrarModal);
+        document.getElementById("modal-fondo").addEventListener("click", function (e) {
+            if (e.target === this) cerrarModal();
+        });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarModal(); });
+
+        // Inicio
         actualizar();
-        setInterval(actualizar, 5000);
+        iniciarIntervalo();
     </script>
 </body>
 </html>
