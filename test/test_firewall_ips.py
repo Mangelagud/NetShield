@@ -111,12 +111,23 @@ def test_agente_no_bloquea_niveles_bajos():
 
 
 def test_agente_solicita_bloqueo_en_critico():
-    """CRITICO solicita el bloqueo (simulado fuera de Windows)."""
-    fw = Firewall(activo=True, niveles_bloqueo={"CRITICO"})
+    """
+    CRITICO solicita el bloqueo de la IP correcta.
+
+    Se usa el IPS en modo simulacion (activo=False) para que el
+    resultado sea determinista y no dependa del sistema operativo ni
+    de permisos de administrador (en Windows sin admin, netsh falla;
+    en Linux no existe). Lo relevante es que el agente SOLICITA el
+    bloqueo de la IP de origen cuando el nivel es CRITICO.
+    """
+    fw = Firewall(activo=False, niveles_bloqueo={"CRITICO"})
     agente = AgenteNetShield(firewall=fw)
 
     res = agente.procesar_alerta(_alerta("CRITICO", "203.0.113.7"))
+
+    # En modo simulacion la accion nombra la IP que se bloquearia.
     assert "203.0.113.7" in res["accion"]
+    assert res["accion"] != "SIMULACION - Sin bloqueo real"
 
 
 def test_agente_no_bloquea_ip_protegida_aunque_sea_critico():
