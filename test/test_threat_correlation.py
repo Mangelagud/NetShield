@@ -17,7 +17,7 @@ print("\n--- ESCENARIO 1: TRAFICO AISLADO ---")
 alerta_trafico = {
     "tipo": "TRAFICO_ANORMAL",
     "ip_destino": "192.168.1.10",
-    "paquetes_por_segundo": 150,
+    "paquetes_por_segundo": 800,
 }
 
 resultado = motor.analizar(
@@ -61,7 +61,7 @@ eventos = [
     {
         "tipo": "TRAFICO_ANORMAL",
         "ip_destino": ip_objetivo,
-        "paquetes_por_segundo": 150
+        "paquetes_por_segundo": 800
     },
 
     {
@@ -86,6 +86,11 @@ for i, alerta in enumerate(eventos):
     )
 
     print("\nEvento:", i + 1)
+
+    if resultado is None:
+        print("Descartado por el umbral anti-ruido (sin correlacion).")
+        continue
+
     print("Puntuacion:", resultado["puntuacion_riesgo"])
     print("Riesgo:", resultado["nivel_riesgo"])
     print("Senales:", resultado["senales_detectadas"])
