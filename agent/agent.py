@@ -4,7 +4,11 @@ from datetime import datetime
 
 class AgenteNetShield:
 
-    def __init__(self):
+    def __init__(self, firewall=None):
+
+        # Modulo de prevencion activa (IPS). Si no se proporciona,
+        # el agente opera en modo deteccion (sin bloqueo real).
+        self.firewall = firewall
 
         self.alertas_procesadas = 0
 
@@ -212,6 +216,40 @@ class AgenteNetShield:
         ):
             self.niveles_riesgo[nivel] += 1
 
+        # ======================================
+        # PREVENCION ACTIVA (IPS)
+        # ======================================
+        # Por defecto la accion es simulada. Si hay un firewall
+        # configurado y el nivel de riesgo lo autoriza, se solicita
+        # el bloqueo de la IP de origen. El propio firewall decide si
+        # bloquea de verdad, simula o protege (lista blanca).
+
+        accion = "SIMULACION - Sin bloqueo real"
+        ip_origen = analisis["ip_origen"]
+
+        if (
+            self.firewall is not None
+            and ip_origen
+            and self.firewall.debe_bloquear(nivel)
+        ):
+            resultado_ips = self.firewall.bloquear_ip(
+                ip_origen,
+                motivo=f"Riesgo {nivel} - {tipo}"
+            )
+
+            estado_ips = resultado_ips["estado"]
+
+            if estado_ips == "BLOQUEADA":
+                accion = f"BLOQUEO REAL - IP {ip_origen} bloqueada"
+            elif estado_ips == "YA_BLOQUEADA":
+                accion = f"BLOQUEO REAL - IP {ip_origen} ya estaba bloqueada"
+            elif estado_ips == "PROTEGIDA":
+                accion = f"NO BLOQUEADA - IP {ip_origen} en lista blanca"
+            elif estado_ips == "SIMULADA":
+                accion = f"SIMULACION - Se bloquearia {ip_origen}"
+            else:
+                accion = f"ERROR DE BLOQUEO - {resultado_ips['detalle']}"
+
         resultado = {
             "amenaza": tipo,
             "gravedad": analisis["gravedad"],
@@ -226,7 +264,7 @@ class AgenteNetShield:
             "alertas_repetidas": analisis["alertas_repetidas"],
             "duracion_segundos": analisis["duracion_segundos"],
             "fecha": analisis["fecha"],
-            "accion": "SIMULACION - Sin bloqueo real",
+            "accion": accion,
             "ventana_segundos": analisis["ventana_segundos"],
             "eventos_correlacionados": analisis[
             "eventos_correlacionados"]
