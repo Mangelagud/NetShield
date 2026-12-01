@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetShield - Panel de administracion</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --borde: #30363d;
+            --texto: #e6edf3;
+            --texto-suave: #8b949e;
+            --acento: #58a6ff;
+            --critico: #f85149;
+            --alto: #ff9800;
+            --medio: #d29922;
+            --bajo: #3fb950;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--texto);
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .estado {
+            font-size: 0.85rem;
+            color: var(--texto-suave);
+        }
+
+        .estado .punto {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--bajo);
+            margin-right: 6px;
+            animation: latido 1.6s infinite;
+        }
+
+        @keyframes latido {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .tarjeta {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+
+        .tarjeta .etiqueta {
+            font-size: 0.8rem;
+            color: var(--texto-suave);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tarjeta .valor {
+            font-size: 2.1rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .v-total { color: var(--acento); }
+        .v-critico { color: var(--critico); }
+        .v-alto { color: var(--alto); }
+        .v-medio { color: var(--medio); }
+        .v-bajo { color: var(--bajo); }
+
+        section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--texto);
+        }
+
+        .panel-tabla {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--borde);
+            white-space: nowrap;
+        }
+
+        th {
+            background: #1c2430;
+            color: var(--texto-suave);
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr:hover { background: #1c2430; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .r-critico { background: rgba(248,81,73,0.15); color: var(--critico); }
+        .r-alto    { background: rgba(255,152,0,0.15); color: var(--alto); }
+        .r-medio   { background: rgba(210,153,34,0.15); color: var(--medio); }
+        .r-bajo    { background: rgba(63,185,80,0.15); color: var(--bajo); }
+        .r-otro    { background: rgba(139,148,158,0.15); color: var(--texto-suave); }
+
+        .vacio {
+            text-align: center;
+            padding: 30px;
+            color: var(--texto-suave);
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.78rem;
+            color: var(--texto-suave);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛡️ NetShield <span style="color:var(--texto-suave);font-weight:400;font-size:1rem;">Panel de administracion</span></h1>
+        <div class="estado"><span class="punto"></span>Actualizado automaticamente cada 5 s</div>
+    </header>
+
+    <section class="tarjetas">
+        <div class="tarjeta">
+            <div class="etiqueta">Total de alertas</div>
+            <div class="valor v-total" id="total">0</div>
+        </div>
+        <div class="tarjeta">
+            <div class="etiqueta">Riesgo critico</div>
+            <div class="valor v-critico" id="critico">0</div>
+        </div>
+        <div class="tarjeta">
+            <div class="etiqueta">Riesgo alto</div>
+            <div class="valor v-alto" id="alto">0</div>
+        </div>
+        <div class="tarjeta">
+            <div class="etiqueta">Riesgo medio</div>
+            <div class="valor v-medio" id="medio">0</div>
+        </div>
+        <div class="tarjeta">
+            <div class="etiqueta">Riesgo bajo</div>
+            <div class="valor v-bajo" id="bajo">0</div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Ultimas alertas detectadas</h2>
+        <div class="panel-tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha / Hora</th>
+                        <th>Tipo</th>
+                        <th>IP origen</th>
+                        <th>IP destino</th>
+                        <th>Riesgo</th>
+                        <th>Puntuacion</th>
+                        <th>Accion</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-alertas">
+                    <tr><td class="vacio" colspan="8">Cargando datos...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        NetShield IDS/IPS &middot; Datos leidos desde la base de datos local SQLite
+    </footer>
+
+    <script>
+        // Normaliza el nivel de riesgo para asignar la clase de color.
+        function claseRiesgo(nivel) {
+            if (!nivel) return "r-otro";
+            const n = nivel.toString().toUpperCase();
+            if (n.includes("CRIT")) return "r-critico";
+            if (n.includes("ALT")) return "r-alto";
+            if (n.includes("MED")) return "r-medio";
+            if (n.includes("BAJ") || n.includes("LOW")) return "r-bajo";
+            return "r-otro";
+        }
+
+        // Busca un conteo por nivel de forma tolerante a mayusculas/variantes.
+        function contar(conteo, claves) {
+            let total = 0;
+            for (const [k, v] of Object.entries(conteo)) {
+                const ku = k.toUpperCase();
+                if (claves.some(c => ku.includes(c))) total += v;
+            }
+            return total;
+        }
+
+        async function cargarResumen() {
+            try {
+                const r = await fetch("/api/resumen");
+                const data = await r.json();
+                const c = data.conteo_riesgo || {};
+
+                document.getElementById("total").textContent = data.total_alertas || 0;
+                document.getElementById("critico").textContent = contar(c, ["CRIT"]);
+                document.getElementById("alto").textContent = contar(c, ["ALT"]);
+                document.getElementById("medio").textContent = contar(c, ["MED"]);
+                document.getElementById("bajo").textContent = contar(c, ["BAJ", "LOW"]);
+            } catch (e) {
+                console.error("Error al cargar resumen:", e);
+            }
+        }
+
+        async function cargarAlertas() {
+            try {
+                const r = await fetch("/api/alertas");
+                const alertas = await r.json();
+                const cuerpo = document.getElementById("cuerpo-alertas");
+
+                if (!alertas.length) {
+                    cuerpo.innerHTML = '<tr><td class="vacio" colspan="8">Aun no hay alertas registradas.</td></tr>';
+                    return;
+                }
+
+                cuerpo.innerHTML = alertas.map(a => `
+                    <tr>
+                        <td>${a.id ?? ""}</td>
+                        <td>${(a.fecha_hora ?? "").replace("T", " ")}</td>
+                        <td>${a.tipo ?? "-"}</td>
+                        <td>${a.ip_origen ?? "-"}</td>
+                        <td>${a.ip_destino ?? "-"}</td>
+                        <td><span class="badge ${claseRiesgo(a.nivel_riesgo)}">${a.nivel_riesgo ?? "N/D"}</span></td>
+                        <td>${a.puntuacion != null ? Number(a.puntuacion).toFixed(2) : "-"}</td>
+                        <td>${a.accion ?? "-"}</td>
+                    </tr>
+                `).join("");
+            } catch (e) {
+                console.error("Error al cargar alertas:", e);
+            }
+        }
+
+        function actualizar() {
+            cargarResumen();
+            cargarAlertas();
+        }
+
+        actualizar();
+        setInterval(actualizar, 5000);
+    </script>
+</body>
+</html>

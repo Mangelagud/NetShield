@@ -237,6 +237,54 @@ def consultar_ultimas_alertas(limite=10):
 
 
 # ==========================================
+# CONSULTAR ESTADISTICAS POR NIVEL DE RIESGO
+# ==========================================
+
+def estadisticas_por_riesgo():
+
+    with sqlite3.connect(ARCHIVO_BD) as conexion:
+
+        conexion.row_factory = sqlite3.Row
+
+        cursor = conexion.cursor()
+
+        cursor.execute("""
+            SELECT
+                COALESCE(nivel_riesgo, 'DESCONOCIDO') AS nivel_riesgo,
+                COUNT(*) AS cantidad
+            FROM alertas
+            GROUP BY COALESCE(nivel_riesgo, 'DESCONOCIDO')
+            ORDER BY cantidad DESC
+        """)
+
+        return [dict(fila) for fila in cursor.fetchall()]
+
+
+# ==========================================
+# CONSULTAR ESTADISTICAS POR TIPO DE AMENAZA
+# ==========================================
+
+def estadisticas_por_tipo():
+
+    with sqlite3.connect(ARCHIVO_BD) as conexion:
+
+        conexion.row_factory = sqlite3.Row
+
+        cursor = conexion.cursor()
+
+        cursor.execute("""
+            SELECT
+                COALESCE(tipo, 'DESCONOCIDO') AS tipo,
+                COUNT(*) AS cantidad
+            FROM alertas
+            GROUP BY COALESCE(tipo, 'DESCONOCIDO')
+            ORDER BY cantidad DESC
+        """)
+
+        return [dict(fila) for fila in cursor.fetchall()]
+
+
+# ==========================================
 # EJECUCION DIRECTA
 # ==========================================
 
