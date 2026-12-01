@@ -21,6 +21,8 @@ from detection.ml_predictor import DetectorAnomaliasML
 
 from agent.agent import AgenteNetShield
 
+from prevention.firewall import Firewall
+
 
 # ==========================================
 # INICIALIZAR DETECTORES
@@ -53,7 +55,17 @@ detector_correlacion = MotorCorrelacionAmenazas(
 
 detector_ml = DetectorAnomaliasML()
 
-agente = AgenteNetShield()
+# ==========================================
+# PREVENCION ACTIVA (IPS)
+# ==========================================
+# El IPS arranca DESACTIVADO por seguridad (activo=False): solo simula
+# los bloqueos. Para activar el bloqueo real se usa la opcion del menu
+# de main.py (requiere ejecutar como administrador en Windows).
+# Por defecto solo bloquea amenazas de nivel CRITICO.
+
+firewall = Firewall(activo=False, niveles_bloqueo={"CRITICO"})
+
+agente = AgenteNetShield(firewall=firewall)
 
 paquetes_ventana = []
 
@@ -351,6 +363,9 @@ def iniciar_monitoreo():
 
         nombre, ip, red = obtener_red_local()
 
+        # Proteger la propia IP para no auto-bloquearse nunca.
+        firewall.agregar_a_whitelist(ip)
+
         interfaz = None
 
         for dispositivo in get_if_list():
@@ -382,6 +397,15 @@ def iniciar_monitoreo():
         print("- Motor de correlacion de amenazas")
         print("- Machine Learning: Isolation Forest")
         print("- Agente inteligente NetShield")
+
+        estado_ips = firewall.estado()
+        modo_ips = (
+            "ACTIVO (bloqueo real)"
+            if estado_ips["soporta_bloqueo_real"]
+            else "SIMULACION (sin bloqueo real)"
+        )
+        print(f"- Prevencion activa (IPS): {modo_ips}")
+        print(f"  Niveles que bloquean: {estado_ips['niveles_bloqueo']}")
 
         print("\nCapturando paquetes...")
         print(f"Analisis ML cada {VENTANA_SEGUNDOS} segundos.")
