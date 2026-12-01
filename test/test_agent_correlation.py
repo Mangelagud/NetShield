@@ -21,7 +21,7 @@ print("\n========== PRUEBA AGENTE + CORRELACION ==========")
 alerta_trafico = {
     "tipo": "TRAFICO_ANORMAL",
     "ip_destino": ip_destino,
-    "paquetes_por_segundo": 200
+    "paquetes_por_segundo": 800
 }
 
 resultado = motor.analizar(
@@ -34,7 +34,10 @@ print(resultado)
 
 respuesta = agente.procesar_alerta(resultado)
 
-print("Decision del agente:", respuesta["decision"])
+if respuesta:
+    print("Decision del agente:", respuesta["decision"])
+else:
+    print("Sin correlacion (descartado por el umbral anti-ruido).")
 
 
 # --------------------------------------
@@ -57,7 +60,10 @@ print(resultado)
 
 respuesta = agente.procesar_alerta(resultado)
 
-print("Decision del agente:", respuesta["decision"])
+if respuesta:
+    print("Decision del agente:", respuesta["decision"])
+else:
+    print("Sin correlacion (descartado por el umbral anti-ruido).")
 
 
 # --------------------------------------
@@ -80,7 +86,10 @@ print(resultado)
 
 respuesta = agente.procesar_alerta(resultado)
 
-print("Decision del agente:", respuesta["decision"])
+if respuesta:
+    print("Decision del agente:", respuesta["decision"])
+else:
+    print("Sin correlacion (descartado por el umbral anti-ruido).")
 
 
 # --------------------------------------

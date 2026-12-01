@@ -72,4 +72,13 @@ _SCRIPTS_DEMO = [
     "test_traffic_persistence.py",
 ]
 
-collect_ignore = [str(Path("test") / nombre) for nombre in _SCRIPTS_DEMO]
+# Rutas absolutas para que pytest las ignore de forma fiable en
+# cualquier sistema operativo (Windows incluido).
+collect_ignore = [
+    str(RAIZ / "test" / nombre) for nombre in _SCRIPTS_DEMO
+]
+
+# Patron glob como red de seguridad adicional.
+collect_ignore_glob = [
+    str(RAIZ / "test" / nombre) for nombre in _SCRIPTS_DEMO
+]
