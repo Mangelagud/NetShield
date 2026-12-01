@@ -1,3 +1,5 @@
 scapy
 psutil
 flask
+scikit-learn
+joblib
