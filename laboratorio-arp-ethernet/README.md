@@ -14,6 +14,7 @@ y se preparan los entregables, sin tocar ninguna red real.
 | `ENTREGABLE_indicadores_de_compromiso.md` | Lista de IoC (entregable 1). |
 | `ENTREGABLE_politica_de_mitigacion.md` | Política de mitigación de 1 página (entregable 2). |
 | `GUIA_montaje_3VMs_VirtualBox.md` | Montaje del lab en 3 VMs aisladas. |
+| `GUIA_PacketTracer_DAI_PortSecurity.md` | Demo de port security + DHCP snooping + DAI en Cisco Packet Tracer. |
 | `generar_tramas_ethernet.py` | Crea `tramas_ethernet.pcap` (normal, 802.1Q, carga mínima con relleno). |
 | `disector_ethernet.py` | Disecciona MAC/EtherType/802.1Q y evalúa el relleno. |
 | `tramas_ethernet.pcap` | Capturas de ejemplo para el estudio del formato de trama. |

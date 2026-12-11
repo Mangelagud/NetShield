@@ -1,0 +1,913 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Length 4356 >>
+stream
+BT
+/F2 18 Tf
+50 768 Td
+(Guía Packet Tracer: port security, DHCP snooping y Dynamic ARP Inspection) Tj
+ET
+BT
+/F1 10 Tf
+50 747 Td
+(Complemento de la sesión de ARP. Packet Tracer no ejecuta los ataques ni los) Tj
+ET
+BT
+/F1 10 Tf
+50 733 Td
+(scripts del laboratorio \(eso va en las VMs/PCs Linux\), pero sí permite montar) Tj
+ET
+BT
+/F1 10 Tf
+50 719 Td
+(y ver funcionar las contramedidas de switch que el resto del entorno no puede:) Tj
+ET
+BT
+/F1 10 Tf
+50 705 Td
+(port security, DHCP snooping y Dynamic ARP Inspection \(DAI\).) Tj
+ET
+0.96 0.96 0.9 rg
+48 687 499 14 re f
+0 0 0 rg
+BT
+/F1 10 Tf
+50 686 Td
+(  Versión recomendada: Cisco Packet Tracer 8.x. Los comandos son IOS estándar.) Tj
+ET
+BT
+/F2 14 Tf
+50 657 Td
+(1. Topología) Tj
+ET
+0.94 0.94 0.94 rg
+48 638 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 637 Td
+(                 +------------------+) Tj
+ET
+0.94 0.94 0.94 rg
+48 627 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 626 Td
+(   PC-DHCP  -----| Fa0/1   \(trusted\)|) Tj
+ET
+0.94 0.94 0.94 rg
+48 616 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 615 Td
+( \(servidor DHCP\) |                  |) Tj
+ET
+0.94 0.94 0.94 rg
+48 605 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 604 Td
+(                 |   Switch 2960    |) Tj
+ET
+0.94 0.94 0.94 rg
+48 594 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 593 Td
+(   PC-A     -----| Fa0/2 \(untrusted\)|) Tj
+ET
+0.94 0.94 0.94 rg
+48 583 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 582 Td
+( \(cliente\)       |                  |) Tj
+ET
+0.94 0.94 0.94 rg
+48 572 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 571 Td
+(   PC-ATK   -----| Fa0/3 \(untrusted\)|) Tj
+ET
+0.94 0.94 0.94 rg
+48 561 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 560 Td
+( \(atacante\)      +------------------+) Tj
+ET
+BT
+/F1 10 Tf
+50 538 Td
+(Componentes a arrastrar al lienzo:) Tj
+ET
+BT
+/F1 10 Tf
+60 524 Td
+(- 1 switch 2960 \(soporta DAI y DHCP snooping\).) Tj
+ET
+BT
+/F1 10 Tf
+60 510 Td
+(- 3 PC \(End Devices\): PC-DHCP, PC-A, PC-ATK.) Tj
+ET
+BT
+/F1 10 Tf
+60 496 Td
+(- Cables cobre directo \(Copper Straight-Through\) de cada PC al switch.) Tj
+ET
+BT
+/F1 10 Tf
+50 477 Td
+(Puertos sugeridos: PC-DHCP->Fa0/1, PC-A->Fa0/2, PC-ATK->Fa0/3.) Tj
+ET
+BT
+/F2 14 Tf
+50 448 Td
+(2. Configurar el servidor DHCP \(PC-DHCP\)) Tj
+ET
+BT
+/F1 10 Tf
+50 428 Td
+(En Packet Tracer puedes usar un Server en lugar de un PC para el DHCP, o) Tj
+ET
+BT
+/F1 10 Tf
+50 414 Td
+(configurar el pool en el propio switch. Opción con Server:) Tj
+ET
+BT
+/F1 10 Tf
+60 395 Td
+(1. Arrastra un dispositivo Server y conéctalo a Fa0/1.) Tj
+ET
+BT
+/F1 10 Tf
+60 381 Td
+(2. Pestaña Desktop -> IP Configuration: IP estática 192.168.56.2,) Tj
+ET
+BT
+/F1 10 Tf
+50 367 Td
+(máscara 255.255.255.0.) Tj
+ET
+BT
+/F1 10 Tf
+60 353 Td
+(3. Pestaña Services -> DHCP:) Tj
+ET
+BT
+/F1 10 Tf
+60 339 Td
+(- Pool name: LAB) Tj
+ET
+BT
+/F1 10 Tf
+60 325 Td
+(- Default Gateway: 192.168.56.1) Tj
+ET
+BT
+/F1 10 Tf
+60 311 Td
+(- Start IP: 192.168.56.10) Tj
+ET
+BT
+/F1 10 Tf
+60 297 Td
+(- Subnet Mask: 255.255.255.0) Tj
+ET
+BT
+/F1 10 Tf
+60 283 Td
+(- Maximum Users: 50) Tj
+ET
+BT
+/F1 10 Tf
+60 269 Td
+(- On para activar el servicio.) Tj
+ET
+BT
+/F1 10 Tf
+50 250 Td
+(Pon PC-A y PC-ATK en DHCP \(IP Configuration -> DHCP\) para que pidan) Tj
+ET
+BT
+/F1 10 Tf
+50 236 Td
+(dirección. Deben recibir IP del rango 192.168.56.10+.) Tj
+ET
+BT
+/F2 14 Tf
+50 207 Td
+(3. DHCP snooping \(base para DAI\)) Tj
+ET
+BT
+/F1 10 Tf
+50 187 Td
+(En la CLI del switch \(pestaña CLI\):) Tj
+ET
+0.94 0.94 0.94 rg
+48 169 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 168 Td
+(enable) Tj
+ET
+0.94 0.94 0.94 rg
+48 158 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 157 Td
+(configure terminal) Tj
+ET
+0.94 0.94 0.94 rg
+48 147 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 146 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 136 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 135 Td
+(! Activar DHCP snooping global y en la VLAN) Tj
+ET
+0.94 0.94 0.94 rg
+48 125 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 124 Td
+(ip dhcp snooping) Tj
+ET
+0.94 0.94 0.94 rg
+48 114 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 113 Td
+(ip dhcp snooping vlan 1) Tj
+ET
+0.94 0.94 0.94 rg
+48 103 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 102 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 92 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 91 Td
+(! El puerto del servidor DHCP es de CONFIANZA \(trusted\)) Tj
+ET
+0.94 0.94 0.94 rg
+48 81 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 80 Td
+(interface FastEthernet0/1) Tj
+ET
+0.94 0.94 0.94 rg
+48 70 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 69 Td
+( ip dhcp snooping trust) Tj
+ET
+0.94 0.94 0.94 rg
+48 59 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 58 Td
+( exit) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 4903 >>
+stream
+0.94 0.94 0.94 rg
+48 785 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 784 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 774 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 773 Td
+(! \(opcional\) limitar tasa de DHCP en puertos de cliente) Tj
+ET
+0.94 0.94 0.94 rg
+48 763 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 762 Td
+(interface range FastEthernet0/2 - 3) Tj
+ET
+0.94 0.94 0.94 rg
+48 752 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 751 Td
+( ip dhcp snooping limit rate 10) Tj
+ET
+0.94 0.94 0.94 rg
+48 741 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 740 Td
+( exit) Tj
+ET
+0.94 0.94 0.94 rg
+48 730 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 729 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 719 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 718 Td
+(end) Tj
+ET
+0.94 0.94 0.94 rg
+48 708 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 707 Td
+(write memory) Tj
+ET
+BT
+/F1 10 Tf
+50 685 Td
+(Verificación:) Tj
+ET
+0.94 0.94 0.94 rg
+48 672 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 671 Td
+(show ip dhcp snooping) Tj
+ET
+0.94 0.94 0.94 rg
+48 661 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 660 Td
+(show ip dhcp snooping binding    ! tabla IP<->MAC<->puerto<->VLAN aprendida de los leases) Tj
+ET
+BT
+/F1 10 Tf
+50 643 Td
+(Tras renovar DHCP en PC-A y PC-ATK, la binding table debe listar sus pares) Tj
+ET
+BT
+/F1 10 Tf
+50 629 Td
+(IP<->MAC. Esa tabla es la "verdad" que DAI usará para validar el ARP.) Tj
+ET
+BT
+/F2 14 Tf
+50 600 Td
+(4. Dynamic ARP Inspection \(DAI\)) Tj
+ET
+0.94 0.94 0.94 rg
+48 581 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 580 Td
+(configure terminal) Tj
+ET
+0.94 0.94 0.94 rg
+48 570 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 569 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 559 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 558 Td
+(! Inspeccionar ARP en la VLAN del laboratorio) Tj
+ET
+0.94 0.94 0.94 rg
+48 548 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 547 Td
+(ip arp inspection vlan 1) Tj
+ET
+0.94 0.94 0.94 rg
+48 537 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 536 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 526 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 525 Td
+(! El puerto del servidor/infra se marca de confianza \(no se inspecciona\)) Tj
+ET
+0.94 0.94 0.94 rg
+48 515 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 514 Td
+(interface FastEthernet0/1) Tj
+ET
+0.94 0.94 0.94 rg
+48 504 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 503 Td
+( ip arp inspection trust) Tj
+ET
+0.94 0.94 0.94 rg
+48 493 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 492 Td
+( exit) Tj
+ET
+0.94 0.94 0.94 rg
+48 482 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 481 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 471 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 470 Td
+(! \(opcional\) validaciones adicionales de coherencia) Tj
+ET
+0.94 0.94 0.94 rg
+48 460 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 459 Td
+(ip arp inspection validate src-mac dst-mac ip) Tj
+ET
+0.94 0.94 0.94 rg
+48 449 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 448 Td
+( ) Tj
+ET
+0.94 0.94 0.94 rg
+48 438 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 437 Td
+(end) Tj
+ET
+0.94 0.94 0.94 rg
+48 427 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 426 Td
+(write memory) Tj
+ET
+BT
+/F1 10 Tf
+50 404 Td
+(Cómo funciona: en los puertos no confiables \(Fa0/2, Fa0/3\), el switch) Tj
+ET
+BT
+/F1 10 Tf
+50 390 Td
+(compara cada ARP con la binding table de DHCP snooping. Si una trama ARP dice) Tj
+ET
+BT
+/F1 10 Tf
+50 376 Td
+("IP X está en MAC Y" pero la binding table no lo confirma, el switch descarta) Tj
+ET
+BT
+/F1 10 Tf
+50 362 Td
+(la trama y registra el evento.) Tj
+ET
+BT
+/F1 10 Tf
+50 343 Td
+(Verificación:) Tj
+ET
+0.94 0.94 0.94 rg
+48 330 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 329 Td
+(show ip arp inspection) Tj
+ET
+0.94 0.94 0.94 rg
+48 319 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 318 Td
+(show ip arp inspection statistics      ! cuenta ARP descartados \(drops\)) Tj
+ET
+BT
+/F2 14 Tf
+50 286 Td
+(5. Demostrar el efecto \(en Simulation Mode\)) Tj
+ET
+BT
+/F1 10 Tf
+50 266 Td
+(Packet Tracer no tiene arpspoof, pero puedes provocar ARP manualmente y ver) Tj
+ET
+BT
+/F1 10 Tf
+50 252 Td
+(la inspección actuar:) Tj
+ET
+BT
+/F1 10 Tf
+60 233 Td
+(1. Pasa a Simulation Mode \(abajo a la derecha\), filtra por ARP.) Tj
+ET
+BT
+/F1 10 Tf
+60 219 Td
+(2. Desde PC-A, abre Desktop -> Command Prompt y haz ping 192.168.56.10) Tj
+ET
+BT
+/F1 10 Tf
+50 205 Td
+(\(otra IP del rango\): verás la petición/respuesta ARP legítima pasar.) Tj
+ET
+BT
+/F1 10 Tf
+60 191 Td
+(3. Con DAI activo, el ARP que coincide con la binding table se reenvía; un) Tj
+ET
+BT
+/F1 10 Tf
+50 177 Td
+(ARP incoherente se marca como descartado en el panel de eventos.) Tj
+ET
+BT
+/F1 10 Tf
+60 163 Td
+(4. Revisa show ip arp inspection statistics para ver el contador de drops.) Tj
+ET
+0.96 0.96 0.9 rg
+48 145 499 14 re f
+0 0 0 rg
+BT
+/F1 10 Tf
+50 144 Td
+(  Si quieres ver un "ataque", crea un escenario donde PC-ATK tenga IP estática) Tj
+ET
+0.96 0.96 0.9 rg
+48 131 499 14 re f
+0 0 0 rg
+BT
+/F1 10 Tf
+50 130 Td
+(  que no coincida con su lease y genere tráfico: DAI lo descartará en Fa0/3.) Tj
+ET
+BT
+/F2 14 Tf
+50 101 Td
+(6. Port security \(límite de MAC por puerto\)) Tj
+ET
+BT
+/F1 10 Tf
+50 81 Td
+(Complementa a DAI frenando el MAC flooding:) Tj
+ET
+0.94 0.94 0.94 rg
+48 63 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 62 Td
+(configure terminal) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 3340 >>
+stream
+0.94 0.94 0.94 rg
+48 785 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 784 Td
+(interface range FastEthernet0/2 - 3) Tj
+ET
+0.94 0.94 0.94 rg
+48 774 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 773 Td
+( switchport mode access) Tj
+ET
+0.94 0.94 0.94 rg
+48 763 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 762 Td
+( switchport port-security) Tj
+ET
+0.94 0.94 0.94 rg
+48 752 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 751 Td
+( switchport port-security maximum 1) Tj
+ET
+0.94 0.94 0.94 rg
+48 741 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 740 Td
+( switchport port-security mac-address sticky) Tj
+ET
+0.94 0.94 0.94 rg
+48 730 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 729 Td
+( switchport port-security violation shutdown) Tj
+ET
+0.94 0.94 0.94 rg
+48 719 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 718 Td
+( exit) Tj
+ET
+0.94 0.94 0.94 rg
+48 708 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 707 Td
+(end) Tj
+ET
+0.94 0.94 0.94 rg
+48 697 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 696 Td
+(write memory) Tj
+ET
+BT
+/F1 10 Tf
+50 674 Td
+(Verificación:) Tj
+ET
+0.94 0.94 0.94 rg
+48 661 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 660 Td
+(show port-security) Tj
+ET
+0.94 0.94 0.94 rg
+48 650 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 649 Td
+(show port-security interface FastEthernet0/2) Tj
+ET
+0.94 0.94 0.94 rg
+48 639 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 638 Td
+(show port-security address) Tj
+ET
+BT
+/F1 10 Tf
+50 621 Td
+(Si un puerto ve más MAC de las permitidas \(como haría un ataque de inundación\),) Tj
+ET
+BT
+/F1 10 Tf
+50 607 Td
+(violation shutdown apaga el puerto \(estado *err-disabled*\).) Tj
+ET
+BT
+/F2 14 Tf
+50 578 Td
+(7. Qué cubre y qué NO cubre esta parte) Tj
+ET
+BT
+/F3 8 Tf
+50 558 Td
+(Actividad del taller | ¿Packet Tracer?) Tj
+ET
+BT
+/F3 8 Tf
+50 547 Td
+(DAI + DHCP snooping \(estudio conceptual de la sesión ARP\) | ? sí, funcional) Tj
+ET
+BT
+/F3 8 Tf
+50 536 Td
+(Port security / MAC flooding \(sesión Ethernet\) | ? sí) Tj
+ET
+BT
+/F3 8 Tf
+50 525 Td
+(Ver trama Ethernet y tabla MAC \(Simulation Mode / show mac address-table\) | ? sí) Tj
+ET
+BT
+/F3 8 Tf
+50 514 Td
+(Ataque real con arpspoof, arpwatch, tcpdump, scripts Python | ? no \(usar VMs/PCs Linux\)) Tj
+ET
+BT
+/F3 8 Tf
+50 503 Td
+(Relleno de trama / Etherleak, uname -r/ethtool -i, amplificación UDP | ? no) Tj
+ET
+BT
+/F1 10 Tf
+50 481 Td
+(Resumen: usa Packet Tracer para la demo de controles de switch \(DAI,) Tj
+ET
+BT
+/F1 10 Tf
+50 467 Td
+(DHCP snooping, port security\); el resto del taller se queda en el entorno Linux) Tj
+ET
+BT
+/F1 10 Tf
+50 453 Td
+(\(3 VMs o PCs + switch\).) Tj
+ET
+BT
+/F2 14 Tf
+50 424 Td
+(Comandos show útiles \(resumen\)) Tj
+ET
+0.94 0.94 0.94 rg
+48 405 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 404 Td
+(show mac address-table              ! tabla de aprendizaje MAC del switch) Tj
+ET
+0.94 0.94 0.94 rg
+48 394 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 393 Td
+(show ip dhcp snooping               ! estado y puertos trusted) Tj
+ET
+0.94 0.94 0.94 rg
+48 383 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 382 Td
+(show ip dhcp snooping binding       ! tabla IP<->MAC aprendida) Tj
+ET
+0.94 0.94 0.94 rg
+48 372 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 371 Td
+(show ip arp inspection              ! estado de DAI por VLAN) Tj
+ET
+0.94 0.94 0.94 rg
+48 361 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 360 Td
+(show ip arp inspection statistics   ! ARP aceptados / descartados) Tj
+ET
+0.94 0.94 0.94 rg
+48 350 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 349 Td
+(show port-security                  ! resumen de port security) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000128 00000 n 
+0000000198 00000 n 
+0000000273 00000 n 
+0000000341 00000 n 
+0000004749 00000 n 
+0000004895 00000 n 
+0000009850 00000 n 
+0000009996 00000 n 
+0000013389 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+13537
+%%EOF
