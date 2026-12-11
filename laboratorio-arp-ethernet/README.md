@@ -18,6 +18,12 @@ y se preparan los entregables, sin tocar ninguna red real.
 | `disector_ethernet.py` | Disecciona MAC/EtherType/802.1Q y evalúa el relleno. |
 | `tramas_ethernet.pcap` | Capturas de ejemplo para el estudio del formato de trama. |
 | `ENTREGABLE_informe_trama_ethernet.md` | Informe de trama Ethernet + comparación con CVE (entregable parte 2). |
+| `udp_servidor.py` / `udp_cliente.py` | Cliente/servidor UDP propios: sin handshake, ICMP unreachable, amplificación. |
+| `factor_amplificacion.py` | Mide el factor de amplificación del servicio propio y lo contrasta con cifras públicas. |
+| `ENTREGABLE_informe_integrador_udp.md` | Informe integrador final: UDP, amplificación, matriz CVE/CWE/control (Sesión 6). |
+| `md_a_pdf.py` | Conversor Markdown→PDF en Python puro (genera los `*.pdf`). |
+
+Todos los entregables tienen su versión `.pdf` junto al `.md`.
 
 ## Pasos del laboratorio
 
