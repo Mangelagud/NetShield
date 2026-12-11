@@ -1,0 +1,309 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Length 4366 >>
+stream
+BT
+/F2 18 Tf
+50 768 Td
+(Política de Mitigación de ARP Spoofing \(una página\)) Tj
+ET
+BT
+/F1 10 Tf
+50 747 Td
+(Alcance: redes LAN de la organización \(segmentos de acceso con hosts Linux) Tj
+ET
+BT
+/F1 10 Tf
+50 733 Td
+(y switches gestionados\). Objetivo: reducir la probabilidad y el impacto del) Tj
+ET
+BT
+/F1 10 Tf
+50 719 Td
+(envenenamiento de caché ARP, dado que ARP \(RFC 826\) no ofrece autenticación.) Tj
+ET
+BT
+/F2 14 Tf
+50 690 Td
+(1. Principio rector) Tj
+ET
+BT
+/F1 10 Tf
+50 675 Td
+(ARP confía en cualquier respuesta. Como no se puede "arreglar" el protocolo,) Tj
+ET
+BT
+/F1 10 Tf
+50 661 Td
+(la defensa es en profundidad: endurecer el host, fijar mapeos críticos,) Tj
+ET
+BT
+/F1 10 Tf
+50 647 Td
+(validar ARP en el switch y monitorizar de forma continua.) Tj
+ET
+BT
+/F2 14 Tf
+50 618 Td
+(2. Controles en el switch \(primera línea, preferente\)) Tj
+ET
+BT
+/F1 10 Tf
+60 603 Td
+(- DHCP snooping activado en todos los VLAN de acceso: el switch marca los) Tj
+ET
+BT
+/F1 10 Tf
+50 589 Td
+(puertos de servidores DHCP como *trusted* y aprende los pares IP<->MAC<->puerto) Tj
+ET
+BT
+/F1 10 Tf
+50 575 Td
+(de los leases legítimos.) Tj
+ET
+BT
+/F1 10 Tf
+60 561 Td
+(- Dynamic ARP Inspection \(DAI\): el switch inspecciona cada ARP y descarta) Tj
+ET
+BT
+/F1 10 Tf
+50 547 Td
+(los que no concuerdan con la tabla de DHCP snooping \(o con ACL ARP estáticas) Tj
+ET
+BT
+/F1 10 Tf
+50 533 Td
+(para hosts de IP fija\). Limitar la tasa de ARP por puerto \(rate-limit\) para) Tj
+ET
+BT
+/F1 10 Tf
+50 519 Td
+(frenar ráfagas de envenenamiento.) Tj
+ET
+BT
+/F1 10 Tf
+60 505 Td
+(- Port security: limitar nº de MAC por puerto; alertar ante MAC nuevas.) Tj
+ET
+BT
+/F2 14 Tf
+50 476 Td
+(3. Controles en el host \(defensa complementaria\)) Tj
+ET
+BT
+/F1 10 Tf
+60 461 Td
+(- Entradas ARP estáticas para destinos críticos \(gateway, servidores clave\):) Tj
+ET
+0.94 0.94 0.94 rg
+48 448 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 447 Td
+(  sudo ip neigh replace 192.168.56.1 lladdr bb:bb:bb:bb:bb:01 dev eth0 nud permanent) Tj
+ET
+BT
+/F1 10 Tf
+50 430 Td
+(Una entrada PERMANENT deja de aceptar replies para esa IP.) Tj
+ET
+BT
+/F1 10 Tf
+60 416 Td
+(- Endurecimiento sysctl \(persistente en /etc/sysctl.d/99-arp.conf\):) Tj
+ET
+0.94 0.94 0.94 rg
+48 403 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 402 Td
+(  net.ipv4.conf.all.arp_ignore = 1     # responder solo si la IP está en la interfaz recepto) Tj
+ET
+0.94 0.94 0.94 rg
+48 392 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 391 Td
+(ra) Tj
+ET
+0.94 0.94 0.94 rg
+48 381 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 380 Td
+(  net.ipv4.conf.all.arp_announce = 2   # anunciarse siempre con la mejor IP local de la subr) Tj
+ET
+0.94 0.94 0.94 rg
+48 370 499 11 re f
+0 0 0 rg
+BT
+/F3 8 Tf
+50 369 Td
+(ed) Tj
+ET
+BT
+/F1 10 Tf
+50 352 Td
+(Reduce fugas de mapeos y respuestas indebidas que facilitan el spoofing.) Tj
+ET
+BT
+/F1 10 Tf
+60 338 Td
+(- Preferir servicios con cifrado/autenticación de extremo a extremo \(TLS,) Tj
+ET
+BT
+/F1 10 Tf
+50 324 Td
+(SSH, VPN\) para que un MITM por ARP no derive en lectura/alteración de datos.) Tj
+ET
+BT
+/F2 14 Tf
+50 295 Td
+(4. Detección y monitorización) Tj
+ET
+BT
+/F1 10 Tf
+60 280 Td
+(- arpwatch en segmentos sensibles; alertar ante changed ethernet address) Tj
+ET
+BT
+/F1 10 Tf
+50 266 Td
+(y flip flop.) Tj
+ET
+BT
+/F1 10 Tf
+60 252 Td
+(- Regla SIEM/IDS: una IP con >=2 MAC en una ventana corta, o **replies sin) Tj
+ET
+BT
+/F1 10 Tf
+50 238 Td
+(request**, genera incidente. \(Script detectar_arp_spoofing.py como base.\)) Tj
+ET
+BT
+/F1 10 Tf
+60 224 Td
+(- Correlacionar con la tabla de DHCP snooping y el inventario de activos.) Tj
+ET
+BT
+/F2 14 Tf
+50 195 Td
+(5. Respuesta a incidentes) Tj
+ET
+BT
+/F1 10 Tf
+60 180 Td
+(1. Identificar el puerto de switch de la MAC atacante \(tabla MAC/CAM\).) Tj
+ET
+BT
+/F1 10 Tf
+60 166 Td
+(2. Aislar el puerto \(shutdown\) y retirar el equipo de la red.) Tj
+ET
+BT
+/F1 10 Tf
+60 152 Td
+(3. Limpiar cachés ARP de los hosts afectados \(ip neigh flush all\).) Tj
+ET
+BT
+/F1 10 Tf
+60 138 Td
+(4. Registrar IoC, revisar logs de DAI/arpwatch y documentar lecciones.) Tj
+ET
+BT
+/F2 14 Tf
+50 109 Td
+(6. Matriz de controles) Tj
+ET
+BT
+/F3 8 Tf
+50 89 Td
+(Control | Capa | Previene | Detecta | Notas) Tj
+ET
+BT
+/F3 8 Tf
+50 78 Td
+(DAI + DHCP snooping | Switch | Si | Si | control más efectivo) Tj
+ET
+BT
+/F3 8 Tf
+50 67 Td
+(ARP estático | Host | Si | - | no escala; solo IP críticas) Tj
+ET
+BT
+/F3 8 Tf
+50 56 Td
+(arp_ignore/arp_announce | Host | parcial | - | endurecimiento, no barrera) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 346 >>
+stream
+BT
+/F3 8 Tf
+50 784 Td
+(arpwatch / SIEM | Red | - | Si | alerta temprana) Tj
+ET
+BT
+/F3 8 Tf
+50 773 Td
+(TLS/SSH/VPN | App/Red | mitiga impacto | - | limita el valor del MITM) Tj
+ET
+BT
+/F1 10 Tf
+50 751 Td
+(Leyenda: Si = sí * - = no * parcial = cobertura limitada.) Tj
+ET
+BT
+/F1 10 Tf
+50 732 Td
+(Revisión: anual o tras cualquier incidente ARP.) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000334 00000 n 
+0000004752 00000 n 
+0000004898 00000 n 
+0000005295 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+5441
+%%EOF
